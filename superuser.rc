@@ -1,5 +1,5 @@
 # su daemon
-service su_daemon /system/xbin/su --daemon
+service su_daemon /system/xbin/su-daemon
     user root
     group root
     disabled

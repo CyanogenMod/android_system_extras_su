@@ -21,10 +21,29 @@
 #define PROPERTY_VALUE_MAX  92
 #endif
 
-/* reads a file, making sure it is terminated with \n \0 */
-extern char* read_file(const char *fn);
+/* Constants for the atty bitfield */
+#define ATTY_IN     1
+#define ATTY_OUT    2
+#define ATTY_ERR    4
 
-extern int get_property(const char *data, char *found, const char *searchkey,
+/* reads a file, making sure it is terminated with \n \0 */
+char* read_file(const char *fn);
+
+int get_property(const char *data, char *found, const char *searchkey,
                         const char *not_found);
-extern int check_property(const char *data, const char *prefix);
+int check_property(const char *data, const char *prefix);
+
+int recv_fd(int sockfd);
+
+void send_fd(int sockfd, int fd);
+
+int read_int(int fd);
+
+void write_int(int fd, int val);
+
+char* read_string(int fd);
+
+char* read_string(int fd);
+
+void write_string(int fd, char* val);
 #endif

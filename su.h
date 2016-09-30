@@ -97,10 +97,6 @@ int appops_finish_op_su(int uid, const char *pkgName);
 int run_daemon();
 int connect_daemon(int argc, char *argv[], int ppid);
 int su_main(int argc, char *argv[], int need_client);
-// for when you give zero fucks about the state of the child process.
-// this version of fork understands you don't care about the child.
-// deadbeat dad fork.
-int fork_zero_fucks();
 
 #ifndef LOG_NDEBUG
 #define LOG_NDEBUG 1
@@ -108,6 +104,7 @@ int fork_zero_fucks();
 
 #include <errno.h>
 #include <string.h>
+#include <log/log.h>
 #define PLOGE(fmt,args...) ALOGE(fmt " failed with %d: %s", ##args, errno, strerror(errno))
 #define PLOGEV(fmt,err,args...) ALOGE(fmt " failed with %d: %s", ##args, err, strerror(err))
 

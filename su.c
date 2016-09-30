@@ -33,30 +33,17 @@
 #include <sys/stat.h>
 #include <stdarg.h>
 #include <sys/types.h>
-#include <log/log.h>
 #include <private/android_filesystem_config.h>
 
 #include "su.h"
 #include "utils.h"
 #include "binder/pm-wrapper.h"
 
+#ifdef DAEMON
 extern int is_daemon;
 extern int daemon_from_uid;
 extern int daemon_from_pid;
-
-int fork_zero_fucks() {
-    int pid = fork();
-    if (pid) {
-        int status;
-        waitpid(pid, &status, 0);
-        return pid;
-    }
-    else {
-        if ((pid = fork()))
-            exit(0);
-        return 0;
-    }
-}
+#endif
 
 static int from_init(struct su_initiator *from) {
     char path[PATH_MAX], exe[PATH_MAX];
@@ -69,10 +56,12 @@ static int from_init(struct su_initiator *from) {
     from->uid = getuid();
     from->pid = getppid();
 
+#ifdef DAEMON
     if (is_daemon) {
         from->uid = daemon_from_uid;
         from->pid = daemon_from_pid;
     }
+#endif
 
     /* Get the command line */
     snprintf(path, sizeof(path), "/proc/%u/cmdline", from->pid);
@@ -185,7 +174,6 @@ static void usage(int status) {
     fprintf(stream,
     "Usage: su [options] [--] [-] [LOGIN] [--] [args...]\n\n"
     "Options:\n"
-    "  --daemon                      start the su daemon agent\n"
     "  -c, --command COMMAND         pass COMMAND to the invoked shell\n"
     "  -h, --help                    display this help message and exit\n"
     "  -, -l, --login                pretend the shell to be a login shell\n"
@@ -359,6 +347,7 @@ static void fork_for_samsung(void)
     }
 }
 
+#ifndef DAEMON
 int main(int argc, char *argv[]) {
     if (getuid() != geteuid()) {
         ALOGE("must not be a setuid binary");
@@ -367,12 +356,9 @@ int main(int argc, char *argv[]) {
 
     return su_main(argc, argv, 1);
 }
+#endif
 
 int su_main(int argc, char *argv[], int need_client) {
-    // start up in daemon mode if prompted
-    if (argc == 2 && strcmp(argv[1], "--daemon") == 0) {
-        return run_daemon();
-    }
 
     int ppid = getppid();
     fork_for_samsung();
@@ -483,9 +469,14 @@ int su_main(int argc, char *argv[], int need_client) {
     }
 
     if (need_client) {
+#ifdef DAEMON
+        ALOGE("cannot connect to daemon while in daemon context!");
+        exit(1);
+#else
         // attempt to connect to daemon...
         ALOGD("starting daemon client %d %d", getuid(), geteuid());
         return connect_daemon(argc, argv, ppid);
+#endif
     }
 
     if (optind < argc && !strcmp(argv[optind], "-")) {

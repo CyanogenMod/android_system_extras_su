@@ -2,17 +2,33 @@
 # su is built here, and 
 LOCAL_PATH := $(call my-dir)
 
+common_src_files := utils.c pts.c su.c binder/appops-wrapper.cpp binder/pm-wrapper.c
+
+# server
+include $(CLEAR_VARS)
+
+LOCAL_MODULE := su-daemon
+LOCAL_MODULE_TAGS := optional
+LOCAL_WHOLE_STATIC_LIBRARIES := libcutils libutils libbinder liblog
+LOCAL_SRC_FILES := $(common_src_files) daemon.c
+LOCAL_CFLAGS += -DDAEMON -Werror
+LOCAL_MODULE_PATH := $(TARGET_OUT_OPTIONAL_EXECUTABLES)
+LOCAL_SANITIZE := unsigned-integer-overflow signed-integer-overflow
+LOCAL_INIT_RC := superuser.rc
+
+include $(BUILD_EXECUTABLE)
+
+
+# client
 include $(CLEAR_VARS)
 
 LOCAL_MODULE := su
 LOCAL_MODULE_TAGS := optional
-LOCAL_WHOLE_STATIC_LIBRARIES := libcutils libutils libbinder liblog
-LOCAL_SRC_FILES := su.c daemon.c utils.c pts.c
-LOCAL_SRC_FILES += binder/appops-wrapper.cpp binder/pm-wrapper.c
+LOCAL_SHARED_LIBRARIES := libcutils libutils libbinder liblog
+LOCAL_SRC_FILES := $(common_src_files) client.c
 LOCAL_CFLAGS += -Werror
 LOCAL_MODULE_PATH := $(TARGET_OUT_OPTIONAL_EXECUTABLES)
-
-LOCAL_INIT_RC := superuser.rc
+LOCAL_SANITIZE := unsigned-integer-overflow signed-integer-overflow
 
 include $(BUILD_EXECUTABLE)
 
